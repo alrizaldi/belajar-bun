@@ -1,0 +1,18 @@
+info:
+  name: users
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3003/users
+  body:
+    type: json
+    data: '{"name": "John Doe", "email": "john@example.com"}'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

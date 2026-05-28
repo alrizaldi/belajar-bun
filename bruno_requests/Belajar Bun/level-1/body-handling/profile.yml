@@ -1,0 +1,26 @@
+info:
+  name: profile
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3003/profile
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Jane Smith",
+        "email": "jane@example.com",
+        "bio": "Software Developer",
+        "preferences": {
+          "theme": "dark"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
