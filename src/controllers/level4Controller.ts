@@ -41,23 +41,22 @@ const perfMonitor = new PerformanceMonitor();
 
 // Controller for Level 4 (Expert) endpoints
 export const level4Controller = (app: Elysia) => {
-  // Performance monitoring middleware
+  // Apply performance monitoring hooks to the app
   app
-    .use(async (context, next) => {
-      const start = performance.now();
-      const result = await next();
+    .derive(() => ({ startTime: performance.now() }))
+    .onAfterHandle(({ path, startTime, response }) => {
       const end = performance.now();
-      
-      const duration = end - start;
-      perfMonitor.record(context.path, duration);
+      const duration = end - startTime;
+      perfMonitor.record(path, duration);
       
       // Add performance header to response
-      if (result instanceof Response) {
-        result.headers.append("X-Response-Time", `${duration.toFixed(2)}ms`);
+      if (response && typeof response === 'object' && response.headers instanceof Headers) {
+        response.headers.append("X-Response-Time", `${duration.toFixed(2)}ms`);
       }
-      
-      return result;
-    })
+    });
+
+  // Continue with the rest of the routes
+  app
     // Cache implementation
     .state('cache', new Map<string, { value: any; expires: number }>())
     // Health check endpoint

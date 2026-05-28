@@ -3,13 +3,16 @@ import { Elysia } from "elysia";
 // Global request counter
 let requestCount = 0;
 
-// Request logging middleware
+// Request logging middleware using hooks
 export const requestLogger = (app: Elysia) => {
-  return app.use(async (context, next) => {
-    requestCount++;
-    console.log(`Request #${requestCount}: ${context.request.method} ${context.request.url}`);
-    const response = await next();
-    response.headers.append("X-Request-Count", requestCount.toString());
-    return response;
-  });
+  return app
+    .onBeforeHandle((context) => {
+      requestCount++;
+      console.log(`Request #${requestCount}: ${context.request.method} ${new URL(context.request.url).pathname}`);
+    })
+    .onAfterHandle((context) => {
+      if (context.response && typeof context.response === 'object' && 'headers' in context.response) {
+        (context.response as Response).headers.append("X-Request-Count", requestCount.toString());
+      }
+    });
 };

@@ -8,19 +8,17 @@ export const UserSchema = t.Object({
   }),
   age: t.Number({ minimum: 0, maximum: 120 }),
   isActive: t.Boolean(),
-  role: t.Enum(["admin", "user", "moderator"]) // Enum validation
+  role: t.Union([
+    t.Literal('admin'),
+    t.Literal('user'),
+    t.Literal('moderator')
+  ]) // Using Union of Literals instead of Enum
 });
 
 export const ProductSchema = t.Object({
   name: t.String({ minLength: 1, maxLength: 100 }),
   description: t.Optional(t.String({ maxLength: 500 })),
-  price: t.Transform(t.String()).to(value => {
-    const num = parseFloat(value);
-    if (isNaN(num) || num <= 0) {
-      throw new Error("Price must be a positive number");
-    }
-    return num;
-  }),
+  price: t.Number({ minimum: 0.01 }), // Positive number validation (minimum > 0 ensures it's positive)
   inStock: t.Boolean()
 });
 
